@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
 <meta name="theme-color" content="#1d2b1f">
 <meta name="format-detection" content="telephone=no">
-<title>حلقة الحديقة — كنز الجد فهيم v15</title>
+<title>حلقة الحديقة — كنز الجد فهيم v16</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -74,6 +74,13 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
 #help.pulse{animation:pulse 1.2s infinite}
 #tapbtn{position:absolute;left:900px;top:470px;z-index:765;display:none;border:none;border-radius:30px;background:#2b6c8f;color:#fff;font-family:inherit;font-weight:900;font-size:22px;padding:6px 16px;box-shadow:0 6px 0 #18435a,0 0 0 6px #ffffff88;cursor:pointer;animation:pulse 1.2s infinite}
 #vlogo{display:block;margin:0 auto 2px;height:52px;opacity:.95}
+.fpre{pointer-events:none;opacity:0;transform:translateY(14px) scale(.96)}
+.fshow{opacity:1;transform:none;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+#ftab tr.fpre{opacity:0}#ftab tr.fshow{opacity:1;transition:opacity .25s}
+.sx{display:inline-block;color:#e2d6bd}.sx.on{color:#f0b020;animation:starPop .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes starPop{0%{transform:scale(2.6) rotate(-45deg);text-shadow:0 0 18px #ffd54f}100%{transform:none}}
+.cnt.tick{animation:tick .18s}@keyframes tick{50%{transform:scale(1.3)}}
+#final .badge.fpre{animation:none}
 .badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:900px;margin:4px 0 6px}
 .badge{background:#fff;border:3px solid #e0a12a;border-radius:20px;padding:4px 14px;font-weight:900;font-size:22px;color:#5a3312;animation:pop .5s both}
 .endbtns{display:flex;gap:18px}
@@ -204,7 +211,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v15</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v16</div></div>
 </div>
 <script>
 "use strict";
@@ -635,13 +642,30 @@ async function answer(k){const Q=QZ[QS.i],qi=QS.i,tok=QS.tok,ops=[...$('#qopts')
 $('#qNext').onclick=e=>{e.stopPropagation();Sfx.tap();skipSpeech();const n=QZ.length;let j=-1;for(let s=1;s<=n;s++){const c=(QS.i+s)%n;if(!QS.res[c]){j=c;break}}if(j>=0){QS.i=j;showQ()}else{$('#quiz').classList.remove('on');finalScreen()}};
 
 /* ================= final summary ================= */
-async function finalScreen(){hideBub();const qStars=QS.first>=5?3:QS.first>=3?2:1,xStars=Math.max(1,XO.best),g=S.gardenStars||1;
- const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
- $('#ftab').innerHTML=`<tr><td>🌳 الحديقة</td><td class="st">${st(g)}</td></tr><tr><td>🏮 الفانوس والهلال</td><td class="st">${st(xStars)}</td></tr><tr><td>🌙 أسئلة رمضان</td><td class="st">${st(qStars)}</td></tr><tr><td>المجموع</td><td class="st">${g+xStars+qStars} / 9</td></tr><tr><td>🪙 العملات</td><td class="st" style="color:#b07a2a">${PTS.c+20}</td></tr>`;
+/* final celebration: the grandpa's message first, then every result is revealed one by one with rising sounds while Zico claps, then «ما شاء الله» */
+let FFAST=false;
+async function finalScreen(){hideBub();const qStars=QS.first>=5?3:QS.first>=3?2:1,xStars=Math.max(1,XO.best),g=S.gardenStars||1,tot=g+xStars+qStars,coins=PTS.c+20;
+ const st=()=>'<span class="sx">★</span><span class="sx">★</span><span class="sx">★</span>';
+ $('#ftab').innerHTML=`<tr class="fpre"><td>🌳 الحديقة</td><td class="st">${st()}</td></tr><tr class="fpre"><td>🏮 الفانوس والهلال</td><td class="st">${st()}</td></tr><tr class="fpre"><td>🌙 أسئلة رمضان</td><td class="st">${st()}</td></tr><tr class="fpre"><td>المجموع</td><td class="st"><span class="cnt" id="ftot">0</span> / 9</td></tr><tr class="fpre"><td>🪙 العملات</td><td class="st" style="color:#b07a2a"><span class="cnt" id="fcoin">0</span></td></tr>`;
  const b=(S.badges||[]).slice();if(qStars===3)b.push('🧠 فاهم رمضان');if(XO.best===3)b.push('🏆 غلبت زيكو');
- $('#fbadges').innerHTML=b.map((t,i)=>`<span class="badge" style="animation-delay:${.3+i*.12}s">${t}</span>`).join('');
- $('#final').classList.add('on');Sfx.win();sparkle(800,300,60);reward(0,20,800,450);
- await verse('رسالة من الجد فهيم:','G09','',null);await say('F01','cheer')}
+ $('#fbadges').innerHTML=b.map(t=>`<span class="badge fpre">${t}</span>`).join('');
+ const later=[...document.querySelectorAll('#final .treasure,#final .tease,#final .endbtns')];later.forEach(e=>{e.classList.remove('fshow');e.classList.add('fpre')});
+ FFAST=false;$('#final').classList.add('on');
+ await verse('رسالة من الجد فهيم:','G09','',null);
+ const panel=$('#final .panel');const fast=()=>{FFAST=true};panel.addEventListener('pointerdown',fast);
+ const w=ms=>FFAST?sleep(20):sleep(ms);const show=e=>{e.classList.remove('fpre');e.classList.add('fshow')};
+ zPlay('clap',true);Sfx.win();sparkle(800,260,40);await w(500);
+ const rows=[...$('#ftab').querySelectorAll('tr')];let step=0;
+ for(const [ri,n] of [[0,g],[1,xStars],[2,qStars]]){show(rows[ri]);await w(220);const sx=rows[ri].querySelectorAll('.sx');
+  for(let i=0;i<n;i++){sx[i].classList.add('on');tone(523*Math.pow(2,step/12*2),.2,'triangle',.11);step++;const r=sx[i].getBoundingClientRect(),c=toStage(r.left+r.width/2,r.top+r.height/2);sparkle(c.x,c.y,6);await w(230)}
+  await w(180)}
+ show(rows[3]);await w(200);const ft=$('#ftot');for(let i=1;i<=tot;i++){ft.textContent=i;ft.classList.remove('tick');void ft.offsetWidth;ft.classList.add('tick');tone(660+i*55,.09,'square',.04);await w(110)}
+ Sfx.win();await w(350);
+ show(rows[4]);reward(0,20,800,450);await w(250);const fc=$('#fcoin');const N=18;for(let i=1;i<=N;i++){fc.textContent=Math.round(coins*i/N);if(i%2)tone(1320+i*20,.06,'triangle',.05);await w(60)}fc.textContent=coins;tone(1568,.15,'triangle',.08);tone(2093,.25,'sine',.07,0,.1);
+ await w(300);for(const e of $('#fbadges').children){show(e);tone(880,.1,'sine',.07,1320);await w(170)}
+ await w(250);show(later[0]);[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.1,0,i*.1));sparkle(800,560,70);await w(700);
+ show(later[1]);show(later[2]);panel.removeEventListener('pointerdown',fast);
+ await say('F01','cheer')}
 $('#fAgain').onclick=async e=>{e.stopPropagation();scoreReset();GSNAP={...PTS};Sfx.tap();skipSpeech();$('#final').classList.remove('on');XO.best=0;XO.played=0;clearInterval(S.meowT);drips(false);await reset();zIdle();intro()};
 VTEXT.G09=LINES.G09;
 </script>
