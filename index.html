@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="icon" href="data:,">
-<title>حلقة الحديقة — كنز الجد فهيم v6</title>
+<title>حلقة الحديقة — كنز الجد فهيم v7</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -36,7 +36,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1d2b1f;font-family:
 #mini{position:absolute;left:1352px;top:404px;z-index:880;display:none;gap:8px}
 #mini.on{display:flex;animation:pop .3s}
 .chip{border:none;border-radius:20px;background:#7a4a1e;color:#fff3d6;font-family:inherit;font-weight:900;font-size:18px;padding:4px 14px;cursor:pointer;box-shadow:0 4px 0 #4a2a0c}
-#score{position:absolute;right:112px;top:16px;z-index:996;display:none;gap:22px;align-items:center;padding:8px 30px;border-radius:40px;background:linear-gradient(#fff8e6,#f3dca8);border:4px solid #b07a2a;box-shadow:0 6px 14px #0004;direction:ltr;font:900 34px/1 Cairo,sans-serif;color:#7a4a1e;pointer-events:none}
+#score{position:absolute;right:190px;top:16px;z-index:996;display:none;gap:22px;align-items:center;padding:8px 30px;border-radius:40px;background:linear-gradient(#fff8e6,#f3dca8);border:4px solid #b07a2a;box-shadow:0 6px 14px #0004;direction:ltr;font:900 34px/1 Cairo,sans-serif;color:#7a4a1e;pointer-events:none}
 #score.on{display:flex}
 #score .it{display:flex;align-items:center;gap:8px}#score .it img{width:44px;height:44px}#score .st{font-size:38px;color:#f0b020;text-shadow:0 2px 0 #9a6a10}
 #score .it.bump{animation:bump .45s}
@@ -48,6 +48,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1d2b1f;font-family:
 .task img{max-width:58px;max-height:56px}
 .task.done{border-color:#2fa84f;background:#e6f8ea}
 .task.done::after{content:"✓";position:absolute;right:-10px;top:-12px;width:34px;height:34px;border-radius:50%;background:#2fa84f;color:#fff;font-weight:900;font-size:22px;display:grid;place-items:center;border:3px solid #fff}
+#fs{position:absolute;right:104px;top:18px;z-index:997;width:64px;height:64px;border-radius:50%;border:4px solid #8a5a2b;background:#fff6e0;font-size:30px;line-height:1;cursor:pointer;display:none;padding:0;color:#7a4a1e}
+#fs.on{display:block}
 #sound{position:absolute;right:24px;top:18px;z-index:800;width:64px;height:64px;border-radius:50%;border:4px solid #8a5a2b;background:#fff6e0;font-size:30px;cursor:pointer}
 #ghost{position:absolute;width:80px;height:80px;border-radius:50%;border:6px solid #fff;background:#fff5;box-shadow:0 0 20px #fff;z-index:950;display:none;pointer-events:none}
 #help{position:absolute;left:1262px;top:780px;width:96px;height:96px;border:none;background:url(img/lantern_off.webp) center/contain no-repeat;z-index:760;cursor:pointer;filter:drop-shadow(0 5px 4px #0005)}
@@ -152,7 +154,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1d2b1f;font-family:
   <div id="zico"><canvas id="zcv" width="360" height="618"></canvas><img id="zimg" src="img/zico_still.webp" alt=""></div>
   <div id="bub"><button id="bx" title="إخفاء الكلام المكتوب" aria-label="إخفاء الكلام المكتوب">✕</button><span id="btxt"></span><div class="ctl"><button class="chip" id="rep">🔊 تاني</button><button class="chip" id="skip">تخطّي ⏭</button></div></div>
   <div id="hud"><div class="task" id="t_cat"><img src="img/cat_scared_still.webp" alt=""></div><div class="task" id="t_plant"><img src="img/plant_bloom.webp" alt=""></div><div class="task" id="t_pipe"><img src="img/wrench.webp" alt=""></div></div>
-  <button id="sound" title="الصوت">🔊</button>
+  <button id="sound" title="الصوت">🔊</button><button id="fs" title="ملء الشاشة" aria-label="ملء الشاشة"></button>
   <div id="ghost"></div>
   <button id="help" title="مساعدة"></button>
   <button id="tapbtn">🚰 اقفل الحنفية</button>
@@ -166,7 +168,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1d2b1f;font-family:
     <div class="tease">الحلقة الجاية: مطبخ ماما… قريباً إن شاء الله</div><div class="endbtns"><button class="btn" id="fAgain">🔁 العب الحلقة من الأول</button></div></div></div>
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v6</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v7</div></div>
 </div>
 <script>
 "use strict";
@@ -499,8 +501,18 @@ const READY=(async()=>{await reset();await zLoad();await unrollLoad()})();
 async function intro(){S.started=true;S.busy=true;drips(true);loopOn('amb',.45);
  S.meowT=setInterval(()=>{if(!S.cat&&!CUR)Sfx.meow()},7000);
  await sleep(300);await say('Z01','talk');await say('Z02','point');await say('Z03','talk');S.busy=false;S.last=performance.now()}
+/* ---- full screen: opens by itself on «يلا نلعب» (that tap is the permission the browser needs); ⛶ toggles it ---- */
+const FS_OK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+async function enterFS(){if(!FS_OK||isFS())return;const el=document.documentElement;try{if(el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}catch(e){return}
+ try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
+function exitFS(){try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}}
+function fsIcon(){$('#fs').innerHTML=isFS()?'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#7a4a1e" stroke-width="2.6" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#7a4a1e" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';$('#fs').title=isFS()?'خروج من ملء الشاشة':'ملء الشاشة'}
+if(FS_OK){$('#fs').classList.add('on');['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsIcon();setTimeout(fit,60)}));fsIcon()}
+$('#fs').addEventListener('pointerdown',e=>e.stopPropagation());
+$('#fs').onclick=e=>{e.stopPropagation();Sfx.tap();isFS()?exitFS():enterFS()};
 let GSNAP={s:0,c:0};
-$('#go').onclick=async()=>{scoreReset();GSNAP={...PTS};ac();Sfx.win();$('#start').style.display='none';pickVoice();$('#next').style.display='';
+$('#go').onclick=async()=>{enterFS();scoreReset();GSNAP={...PTS};ac();Sfx.win();$('#start').style.display='none';pickVoice();$('#next').style.display='';
  await Promise.all([READY,loadSounds()]);Object.values(Z.v).forEach(prime);[CLIPS.cat.vd,CLIPS.plant.vd].forEach(prime);setTimeout(()=>{zIdle();intro()},250)};
 $('#again').onclick=async()=>{Sfx.tap();PTS.s=GSNAP.s;PTS.c=GSNAP.c;scoreShow();$('#end').classList.remove('on');clearInterval(S.meowT);drips(false);await reset();zIdle();intro()};
 $('#next').onclick=()=>{Sfx.tap();$('#end').classList.remove('on');startXO()};
