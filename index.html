@@ -3,14 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="icon" href="data:,">
-<title>حلقة الحديقة — كنز الجد فهيم v8</title>
+<link rel="icon" type="image/png" href="img/icon192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
+<meta name="theme-color" content="#1d2b1f">
+<meta name="format-detection" content="telephone=no">
+<title>حلقة الحديقة — كنز الجد فهيم v9</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
 @font-face{font-family:Amiri;font-weight:700;src:url(fonts/amiri-arabic-700-normal.woff2) format('woff2')}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#1d2b1f;font-family:Cairo,Tahoma,sans-serif;touch-action:none}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+img,canvas,video{-webkit-user-drag:none;user-drag:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#1d2b1f;font-family:Cairo,Tahoma,sans-serif;touch-action:none}
 #stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#cfe8f5}
 #bg{position:absolute;inset:0;width:1600px;height:900px}
 .vclip{position:absolute;display:none;pointer-events:none}
@@ -177,7 +186,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1d2b1f;font-family:
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v8</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v9</div></div>
 </div>
 <script>
 "use strict";
@@ -510,6 +519,10 @@ const READY=(async()=>{await reset();await zLoad();await unrollLoad()})();
 async function intro(){S.started=true;S.busy=true;drips(true);loopOn('amb',.45);
  S.meowT=setInterval(()=>{if(!S.cat&&!CUR)Sfx.meow()},7000);
  await sleep(300);await say('Z01','talk');await say('Z02','point');await say('Z03','talk');S.busy=false;S.last=performance.now()}
+/* ---- mobile: a long press never opens the right-click menu, selects text, saves an image or zooms ---- */
+['contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{capture:true}));
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 /* ---- full screen: opens by itself on «يلا نلعب» (that tap is the permission the browser needs); ⛶ toggles it ---- */
 const FS_OK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
