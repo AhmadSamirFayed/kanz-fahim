@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
 <meta name="theme-color" content="#1d2b1f">
 <meta name="format-detection" content="telephone=no">
-<title>حلقة الحديقة — كنز الجد فهيم v11</title>
+<title>حلقة الحديقة — كنز الجد فهيم v12</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -94,9 +94,19 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
 #turn{position:absolute;left:330px;top:770px;width:640px;text-align:center;font-weight:900;font-size:30px;color:#fff;text-shadow:0 3px 8px #000c}
 .ctlrow{position:absolute;left:0;right:280px;bottom:28px;display:none;justify-content:center;gap:18px}
 .ctlrow.on{display:flex}
-#qcard{position:absolute;left:50px;top:96px;width:920px;height:300px;background:url(img/note_title.webp) center/100% 100% no-repeat;padding:96px 70px 40px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:38px;color:#4a2a0c;line-height:1.5;filter:drop-shadow(0 16px 20px #0006)}
-#qprog{position:absolute;left:50px;top:400px;width:920px;display:flex;gap:12px;justify-content:center;direction:ltr}
-#qprog i{width:22px;height:22px;border-radius:50%;background:#fff6;border:3px solid #fff}
+#qcard{position:absolute;left:50px;top:70px;width:920px;height:300px;border:solid transparent;border-width:60px 70px;border-image:url(img/note.webp) 120 140 fill / 60px 70px stretch;padding:0 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:38px;color:#4a2a0c;line-height:1.5;filter:drop-shadow(0 16px 20px #0006)}
+#qprog{position:absolute;left:50px;top:382px;width:920px;display:flex;gap:12px;justify-content:center;align-items:center;direction:rtl}
+#qprog i{display:none}
+#qprog .qn{width:54px;height:54px;border-radius:50%;border:4px solid #fff;background:#fff8e6;color:#7a4a1e;font:900 26px/1 Cairo,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #0003;position:relative;padding:0;transition:transform .15s}
+#qprog .qn.ok{background:#2fa84f;color:#fff}#qprog .qn.ok2{background:#f0a030;color:#fff}#qprog .qn.shown{background:#5b8fc7;color:#fff}
+#qprog .qn.cur{transform:scale(1.22);border-color:#ffd54f;box-shadow:0 0 0 4px #ffd54f88,0 4px 0 #0003}
+#qprog .qn .mk{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:#fff;color:#2fa84f;font-size:16px;display:flex;align-items:center;justify-content:center;border:2px solid currentColor}
+#qprog .qn.ok2 .mk{color:#e08a10}#qprog .qn.shown .mk{color:#3f74b0}
+#qprog .arr{width:50px;height:50px;border-radius:50%;border:none;background:#ffffffcc;color:#7a4a1e;font:900 26px/1 Cairo,sans-serif;cursor:pointer;box-shadow:0 3px 0 #0003}
+#qprog .arr:disabled{opacity:.35;cursor:default}
+#qdone{position:absolute;left:50px;top:24px;width:920px;text-align:center;font-weight:900;font-size:24px;color:#fff;text-shadow:0 2px 6px #000;display:none}
+#qdone.on{display:block}
+#qlogo{position:absolute;right:450px;top:6px;height:104px;filter:drop-shadow(0 6px 8px #0006);z-index:2}
 #qprog i.ok{background:#2fa84f}#qprog i.cur{background:#ffd54f}
 #qopts{position:absolute;left:50px;top:450px;width:920px;display:flex;gap:20px;justify-content:center}
 .opt{width:290px;min-height:250px;background:url(img/note.webp) center/100% 100% no-repeat;padding:30px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-weight:900;font-size:28px;color:#4a2a0c;cursor:pointer;filter:drop-shadow(0 10px 12px #0006);transition:transform .2s,filter .2s;line-height:1.4}
@@ -178,7 +188,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
 
   <div class="scr" id="xo"><div class="dim"></div><div class="title">تحدّي الفانوس والهلال 🏮🌙</div><div id="board"></div><div id="turn"></div>
     <div class="ctlrow" id="xoCtl"><button class="btn sec" id="xoAgain">🔁 دور كمان</button><button class="btn" id="xoNext">أسئلة رمضان ▶</button></div></div>
-  <div class="scr" id="quiz"><div class="dim"></div><div id="qcard"></div><div id="qprog"></div><div id="qopts"></div>
+  <div class="scr" id="quiz"><div class="dim"></div><div id="qcard"></div><div id="qprog"></div><div id="qdone">✓ جاوبت السؤال ده — تقدر تختار سؤال تاني من الأرقام</div><img id="qlogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><div id="qopts"></div>
     <div class="ctlrow" id="qCtl"><button class="btn" id="qNext">السؤال الجاي ▶</button></div></div>
   <div class="scr" id="final"><div class="dim"></div><div class="panel"><h2>ما شاء الله عليك!</h2><table id="ftab"></table><div class="badges" id="fbadges"></div>
     <div class="treasure"><img src="img/coins_pile.webp" alt=""><span>كسبت قطعة كنز جديدة!</span></div>
@@ -186,7 +196,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v11</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v12</div></div>
 </div>
 <script>
 "use strict";
@@ -580,23 +590,35 @@ const QZ=[
  {q:'Q04',o:[['🍽️','Q04A'],['🌙','Q04B'],['⚽','Q04C']],ok:1,e:'E04',verse:['قال رسول الله ﷺ:','G07','رواه البخاري','G08']},
  {q:'Q05',o:[['🥡','Q05A'],['🗑️','Q05B'],['🤢','Q05C']],ok:0,e:'E05'}];
 const QS={i:0,first:0,tries:0,lock:false};
-async function startQuiz(){hideBub();$('#quiz').classList.add('on');QS.i=0;QS.first=0;await say('Q00','talk');showQ()}
-async function showQ(){hideBub();const Q=QZ[QS.i];QS.tries=0;QS.lock=true;$('#qCtl').classList.remove('on');
- $('#qprog').innerHTML=QZ.map((_,k)=>`<i class="${k<QS.i?'ok':k===QS.i?'cur':''}"></i>`).join('');
+/* each question keeps its result: 'ok' first try, 'ok2' after a retry, 'shown' answer revealed after 2 misses */
+function qState(){QS.first=QS.res.filter(r=>r==='ok').length}
+function qNav(){const box=$('#qprog');box.innerHTML='';
+ const prev=document.createElement('button');prev.className='arr';prev.textContent='▶';prev.title='السؤال اللي قبله';prev.disabled=QS.i===0;prev.onpointerdown=e=>{e.stopPropagation();if(QS.i>0){Sfx.tap();goQ(QS.i-1)}};box.appendChild(prev);
+ QZ.forEach((_,k)=>{const b=document.createElement('button');const r=QS.res[k];b.className='qn'+(r?' '+r:'')+(k===QS.i?' cur':'');b.innerHTML=(k+1)+(r?'<span class="mk">✓</span>':'');b.title=r?'جاوبت عليه':'لسه';b.onpointerdown=e=>{e.stopPropagation();if(k!==QS.i){Sfx.tap();goQ(k)}};box.appendChild(b)});
+ const next=document.createElement('button');next.className='arr';next.textContent='◀';next.title='السؤال اللي بعده';next.disabled=QS.i===QZ.length-1;next.onpointerdown=e=>{e.stopPropagation();if(QS.i<QZ.length-1){Sfx.tap();goQ(QS.i+1)}};box.appendChild(next)}
+function goQ(k){skipSpeech();QS.lock=false;QS.i=k;showQ()}
+function nextLabel(){const left=QS.res.some(r=>!r);$('#qNext').textContent=left?'السؤال الجاي ▶':'خلّصت الأسئلة! يلا للنهاية ▶'}
+async function startQuiz(){hideBub();$('#quiz').classList.add('on');QS.i=0;QS.first=0;QS.res=QZ.map(()=>null);QS.tok=0;qNav();$('#qcard').textContent='';$('#qopts').innerHTML='';await say('Q00','talk');showQ()}
+async function showQ(){hideBub();const tok=++QS.tok;const Q=QZ[QS.i];QS.tries=0;$('#qCtl').classList.remove('on');qNav();
+ const done=QS.res[QS.i];$('#qdone').classList.toggle('on',!!done);
+ if(done){/* review: show the right answer, no new reward */$('#qcard').textContent=LINES[Q.q];const box=$('#qopts');box.innerHTML='';
+  Q.o.forEach(([ic,id],k)=>{const d=document.createElement('div');d.className='opt'+(k===Q.ok?' good':' dim2');d.innerHTML=`<span class="ic">${ic}</span><span>${LINES[id]}</span>`;box.appendChild(d)});
+  QS.lock=false;zIdle();nextLabel();$('#qCtl').classList.add('on');return}
+ QS.lock=true;
  $('#qcard').textContent=LINES[Q.q];
  const box=$('#qopts');box.innerHTML='';Q.o.forEach(([ic,id],k)=>{const d=document.createElement('div');d.className='opt';d.innerHTML=`<span class="ic">${ic}</span><span>${LINES[id]}</span>`;d.onpointerdown=e=>{e.stopPropagation();answer(k)};box.appendChild(d)});
- zPlay('think');const tq=SKIPTOK;await speakId(Q.q);if(tq!==SKIPTOK){QS.lock=false;zIdle();return}
+ zPlay('think');const tq=SKIPTOK;await speakId(Q.q);if(tq!==SKIPTOK||tok!==QS.tok){if(tok===QS.tok){QS.lock=false;zIdle()}return}
  // read the choices aloud, one by one, for children who can't read yet
  const ops=[...box.children];const tk=SKIPTOK;for(let k=0;k<ops.length;k++){if(!QS.lock||tk!==SKIPTOK)break;ops.forEach(o=>o.classList.remove('read'));ops[k].classList.add('read');await speakId(Q.o[k][1])}
- ops.forEach(o=>o.classList.remove('read'));QS.lock=false;zIdle()}
-async function answer(k){const Q=QZ[QS.i],ops=[...$('#qopts').children];if(ops[k].classList.contains('dim2'))return;
+ if(tok!==QS.tok)return;ops.forEach(o=>o.classList.remove('read'));QS.lock=false;zIdle()}
+async function answer(k){const Q=QZ[QS.i],qi=QS.i,tok=QS.tok,ops=[...$('#qopts').children];if(QS.res[qi]||ops[k].classList.contains('dim2'))return;const here=()=>tok===QS.tok;
  if(QS.lock){QS.lock=false;skipSpeech()}ops.forEach(o=>o.classList.remove('read'));
- if(k===Q.ok){if(QS.tries===0)QS.first++;{const r0=ops[k].getBoundingClientRect(),c0=toStage(r0.left+r0.width/2,r0.top);reward(QS.tries===0?1:0,QS.tries===0?10:5,c0.x,c0.y)}ops[k].classList.add('good');ops.forEach((o,j)=>{if(j!==k)o.classList.add('dim2')});Sfx.win();const r=ops[k].getBoundingClientRect(),c=toStage(r.left+r.width/2,r.top+r.height/2);sparkle(c.x,c.y,30);
-   await say(Q.e,'clap');if(Q.verse)await verse(...Q.verse);$('#qCtl').classList.add('on')}
+ if(k===Q.ok){QS.res[qi]=QS.tries===0?'ok':'ok2';qState();qNav();{const r0=ops[k].getBoundingClientRect(),c0=toStage(r0.left+r0.width/2,r0.top);reward(QS.tries===0?1:0,QS.tries===0?10:5,c0.x,c0.y)}ops[k].classList.add('good');ops.forEach((o,j)=>{if(j!==k)o.classList.add('dim2')});Sfx.win();const r=ops[k].getBoundingClientRect(),c=toStage(r.left+r.width/2,r.top+r.height/2);sparkle(c.x,c.y,30);
+   await say(Q.e,'clap');if(!here())return;if(Q.verse)await verse(...Q.verse);if(!here())return;nextLabel();$('#qCtl').classList.add('on')}
  else{QS.tries++;ops[k].classList.add('bad');Sfx.soft();setTimeout(()=>ops[k].classList.remove('bad'),520);
    if(QS.tries<2){ops[k].classList.add('dim2');say('Q90','talk')}
-   else{ops.forEach((o,j)=>{if(j!==Q.ok)o.classList.add('dim2')});ops[Q.ok].classList.add('good');await say('Q91','point');await say(Q.e,'talk');if(Q.verse)await verse(...Q.verse);$('#qCtl').classList.add('on')}}}
-$('#qNext').onclick=e=>{e.stopPropagation();Sfx.tap();skipSpeech();QS.i++;if(QS.i<QZ.length)showQ();else{$('#quiz').classList.remove('on');finalScreen()}};
+   else{QS.res[qi]='shown';qState();qNav();ops.forEach((o,j)=>{if(j!==Q.ok)o.classList.add('dim2')});ops[Q.ok].classList.add('good');await say('Q91','point');if(!here())return;await say(Q.e,'talk');if(!here())return;if(Q.verse)await verse(...Q.verse);if(!here())return;nextLabel();$('#qCtl').classList.add('on')}}}
+$('#qNext').onclick=e=>{e.stopPropagation();Sfx.tap();skipSpeech();const n=QZ.length;let j=-1;for(let s=1;s<=n;s++){const c=(QS.i+s)%n;if(!QS.res[c]){j=c;break}}if(j>=0){QS.i=j;showQ()}else{$('#quiz').classList.remove('on');finalScreen()}};
 
 /* ================= final summary ================= */
 async function finalScreen(){hideBub();const qStars=QS.first>=5?3:QS.first>=3?2:1,xStars=Math.max(1,XO.best),g=S.gardenStars||1;
