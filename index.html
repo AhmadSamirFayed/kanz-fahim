@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="icon" href="data:,">
-<title>حلقة الحديقة — كنز الجد فهيم v7</title>
+<title>حلقة الحديقة — كنز الجد فهيم v8</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -120,6 +120,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1d2b1f;font-family:
 .btn{display:inline-block;background:#2fa84f;color:#fff;font-weight:900;font-size:32px;padding:8px 44px;border-radius:40px;border:none;box-shadow:0 7px 0 #1d7a36;cursor:pointer;font-family:inherit}
 .btn.sec{background:#8a5a2b;box-shadow:0 7px 0 #5a3312;font-size:24px;padding:8px 26px}
 .hid{visibility:hidden}
+#gate{position:absolute;inset:0;z-index:1100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;isolation:isolate;text-align:center}
+#gate::before{content:'';position:absolute;inset:-40px;z-index:-2;background:url(img/bg.webp) center/cover;filter:blur(12px) brightness(.62) saturate(1.15)}
+#gate::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 36%,#ffe9a866 0,#ffd27a22 28%,#0000 52%,#0006 100%)}
+#gate .glogo{height:470px;filter:drop-shadow(0 18px 26px #0009);animation:float 3.2s ease-in-out infinite}
+#gate h2{font-size:40px;font-weight:900;color:#fff;margin:4px 0 0;text-shadow:0 3px 0 #7a4a1e,0 0 18px #000a}
+#gate .btn{display:flex;align-items:center;gap:16px;font-size:42px;padding:12px 54px;margin-top:8px;animation:pulse 1.4s infinite}
+#gate .btn svg{width:44px;height:44px}
+#gate .alt{background:none;border:none;color:#fff;font:700 24px Cairo,sans-serif;text-decoration:underline;cursor:pointer;opacity:.85;text-shadow:0 2px 6px #000;margin-top:4px}
 #start{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
 #start::before{content:'';position:absolute;inset:-40px;z-index:-2;background:url(img/bg.webp) center/cover;filter:blur(10px) saturate(1.15) brightness(.9)}
 #start::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 42%,#fff6 0,#fff2 30%,#0000 55%,#0004 100%)}
@@ -168,7 +176,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1d2b1f;font-family:
     <div class="tease">الحلقة الجاية: مطبخ ماما… قريباً إن شاء الله</div><div class="endbtns"><button class="btn" id="fAgain">🔁 العب الحلقة من الأول</button></div></div></div>
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v7</div></div>
+  <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v8</div></div>
 </div>
 <script>
 "use strict";
@@ -511,8 +520,14 @@ function fsIcon(){$('#fs').innerHTML=isFS()?'<svg viewBox="0 0 24 24" width="30"
 if(FS_OK){$('#fs').classList.add('on');['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsIcon();setTimeout(fit,60)}));fsIcon()}
 $('#fs').addEventListener('pointerdown',e=>e.stopPropagation());
 $('#fs').onclick=e=>{e.stopPropagation();Sfx.tap();isFS()?exitFS():enterFS()};
+/* ---- first screen: ask for full screen before anything else; skipped when the device can't (iPhone) or it's already full ---- */
+let FSNO=false; /* the child chose «من غير ملء الشاشة»: respect it until he taps the ⛶ button */
+function gateDone(){const g=$('#gate');g.style.display='none';g.remove()}
+if(!FS_OK||isFS())gateDone();
+else{$('#gateFS').onclick=async()=>{ac();Sfx.tap();await enterFS();setTimeout(fit,80);gateDone()};
+ $('#gateNo').onclick=()=>{ac();Sfx.tap();FSNO=true;gateDone()}}
 let GSNAP={s:0,c:0};
-$('#go').onclick=async()=>{enterFS();scoreReset();GSNAP={...PTS};ac();Sfx.win();$('#start').style.display='none';pickVoice();$('#next').style.display='';
+$('#go').onclick=async()=>{if(!FSNO)enterFS();scoreReset();GSNAP={...PTS};ac();Sfx.win();$('#start').style.display='none';pickVoice();$('#next').style.display='';
  await Promise.all([READY,loadSounds()]);Object.values(Z.v).forEach(prime);[CLIPS.cat.vd,CLIPS.plant.vd].forEach(prime);setTimeout(()=>{zIdle();intro()},250)};
 $('#again').onclick=async()=>{Sfx.tap();PTS.s=GSNAP.s;PTS.c=GSNAP.c;scoreShow();$('#end').classList.remove('on');clearInterval(S.meowT);drips(false);await reset();zIdle();intro()};
 $('#next').onclick=()=>{Sfx.tap();$('#end').classList.remove('on');startXO()};
