@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
 <meta name="theme-color" content="#1d2b1f">
 <meta name="format-detection" content="telephone=no">
-<title>حلقة الحديقة — كنز الجد فهيم v12</title>
+<title>حلقة الحديقة — كنز الجد فهيم v13</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -94,7 +94,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
 #turn{position:absolute;left:330px;top:770px;width:640px;text-align:center;font-weight:900;font-size:30px;color:#fff;text-shadow:0 3px 8px #000c}
 .ctlrow{position:absolute;left:0;right:280px;bottom:28px;display:none;justify-content:center;gap:18px}
 .ctlrow.on{display:flex}
-#qcard{position:absolute;left:50px;top:70px;width:920px;height:300px;border:solid transparent;border-width:60px 70px;border-image:url(img/note.webp) 120 140 fill / 60px 70px stretch;padding:0 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:38px;color:#4a2a0c;line-height:1.5;filter:drop-shadow(0 16px 20px #0006)}
+#qcard{position:absolute;left:40px;top:18px;width:940px;height:340px;background:url(img/qboard.webp) center/100% 100% no-repeat;padding:96px 90px 48px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:38px;color:#4a2a0c;line-height:1.5;filter:drop-shadow(0 16px 20px #0006)}
 #qprog{position:absolute;left:50px;top:382px;width:920px;display:flex;gap:12px;justify-content:center;align-items:center;direction:rtl}
 #qprog i{display:none}
 #qprog .qn{width:54px;height:54px;border-radius:50%;border:4px solid #fff;background:#fff8e6;color:#7a4a1e;font:900 26px/1 Cairo,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #0003;position:relative;padding:0;transition:transform .15s}
@@ -104,7 +104,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
 #qprog .qn.ok2 .mk{color:#e08a10}#qprog .qn.shown .mk{color:#3f74b0}
 #qprog .arr{width:50px;height:50px;border-radius:50%;border:none;background:#ffffffcc;color:#7a4a1e;font:900 26px/1 Cairo,sans-serif;cursor:pointer;box-shadow:0 3px 0 #0003}
 #qprog .arr:disabled{opacity:.35;cursor:default}
-#qdone{position:absolute;left:50px;top:24px;width:920px;text-align:center;font-weight:900;font-size:24px;color:#fff;text-shadow:0 2px 6px #000;display:none}
+#qdone{position:absolute;left:120px;top:70px;background:#2fa84f;color:#fff;font-weight:900;font-size:20px;padding:2px 16px;border-radius:20px;box-shadow:0 3px 0 #1d7a36;display:none;z-index:3}
 #qdone.on{display:block}
 #qlogo{position:absolute;right:450px;top:6px;height:104px;filter:drop-shadow(0 6px 8px #0006);z-index:2}
 #qprog i.ok{background:#2fa84f}#qprog i.cur{background:#ffd54f}
@@ -188,7 +188,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
 
   <div class="scr" id="xo"><div class="dim"></div><div class="title">تحدّي الفانوس والهلال 🏮🌙</div><div id="board"></div><div id="turn"></div>
     <div class="ctlrow" id="xoCtl"><button class="btn sec" id="xoAgain">🔁 دور كمان</button><button class="btn" id="xoNext">أسئلة رمضان ▶</button></div></div>
-  <div class="scr" id="quiz"><div class="dim"></div><div id="qcard"></div><div id="qprog"></div><div id="qdone">✓ جاوبت السؤال ده — تقدر تختار سؤال تاني من الأرقام</div><img id="qlogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><div id="qopts"></div>
+  <div class="scr" id="quiz"><div class="dim"></div><div id="qcard"></div><div id="qprog"></div><div id="qdone">✓ جاوبت السؤال ده</div><img id="qlogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><div id="qopts"></div>
     <div class="ctlrow" id="qCtl"><button class="btn" id="qNext">السؤال الجاي ▶</button></div></div>
   <div class="scr" id="final"><div class="dim"></div><div class="panel"><h2>ما شاء الله عليك!</h2><table id="ftab"></table><div class="badges" id="fbadges"></div>
     <div class="treasure"><img src="img/coins_pile.webp" alt=""><span>كسبت قطعة كنز جديدة!</span></div>
@@ -196,7 +196,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v12</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v13</div></div>
 </div>
 <script>
 "use strict";
