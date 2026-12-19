@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
 <meta name="theme-color" content="#1d2b1f">
 <meta name="format-detection" content="telephone=no">
-<title>حلقة الحديقة — كنز الجد فهيم v18</title>
+<title>حلقة الحديقة — كنز الجد فهيم v19</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -37,7 +37,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
 #zico canvas,#zico img{position:absolute;left:0;top:0;width:256px;height:440px}
 /* parchment speech note */
 #bub{position:absolute;left:1000px;top:200px;width:530px;min-height:250px;padding:64px 46px 34px 46px;background:url(img/note_title.webp) center/100% 100% no-repeat;font-size:27px;font-weight:700;color:#4a2a0c;line-height:1.5;text-align:center;z-index:880;filter:drop-shadow(0 10px 12px #0005);transform:scale(0) rotate(-3deg);transform-origin:85% 100%;transition:transform .35s cubic-bezier(.2,1.5,.4,1);cursor:pointer;display:flex;align-items:center;justify-content:center}
-#bub.on{transform:scale(1) rotate(0)}
+#bub:not(.on){pointer-events:none}#bub.on{transform:scale(1) rotate(0)}
 #bub .ctl{position:absolute;bottom:-14px;left:40px;display:flex;gap:8px}
 #bx{position:absolute;top:30px;left:26px;width:46px;height:46px;border-radius:50%;border:3px solid #7a4a1e;background:#fff3dc;color:#7a4a1e;font:900 26px/38px Cairo,sans-serif;cursor:pointer;padding:0;box-shadow:0 3px 0 #7a4a1e55}
 #bx:hover{background:#ffe6b0}
@@ -211,7 +211,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v18</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v19</div></div>
 </div>
 <script>
 "use strict";
@@ -298,7 +298,10 @@ const LVL={bg:{base:1,speak:.3,modal:.55,fix:.2},fx:{base:1,speak:.7,modal:.85,f
 function mixApply(){if(!AC||!BUS.bg)return;const t=AC.currentTime;['bg','fx'].forEach(k=>{const L=LVL[k];let v=L.base;if(MIX.modal)v=Math.min(v,L.modal);if(MIX.speak>0)v=Math.min(v,L.speak);if(MIX.fix)v=L.fix;
  const g=BUS[k].gain,cur=g.value,down=v<cur;g.cancelScheduledValues(t);g.setValueAtTime(cur,t);g.setTargetAtTime(v,t,down?.1:.4)})}
 function mixSet(k,v){if(MIX[k]===v)return;clearTimeout(MIX.relT);const goingUp=(k==='speak'&&v===0)||(k!=='speak'&&!v);MIX[k]=v;if(goingUp)MIX.relT=setTimeout(mixApply,600);else mixApply()}
-async function loadBuf(url){try{const r=await fetch(url);if(!r.ok)return null;const ab=await r.arrayBuffer();return await new Promise((res)=>ac().decodeAudioData(ab,res,()=>res(null)))}catch(e){return null}}
+/* network can hiccup on phones: every file is fetched with retries, and nothing waits forever */
+async function fetchRetry(url,n=4){for(let i=0;i<n;i++){try{const r=await fetch(url,i?{cache:'reload'}:undefined);if(r.ok)return r}catch(e){}await sleep(400*(i+1))}throw new Error('load '+url)}
+function withTimeout(p,ms,fb){return Promise.race([p,new Promise(r=>setTimeout(()=>r(fb),ms))])}
+async function loadBuf(url){try{const r=await fetchRetry(url);const ab=await r.arrayBuffer();return await withTimeout(new Promise((res)=>ac().decodeAudioData(ab,res,()=>res(null))),10000,null)}catch(e){return null}}
 function playBuf(b,{vol=1,loop=false,rate=1,bus='fx'}={}){const a=ac();if(!a||!b)return null;const s=a.createBufferSource();s.buffer=b;s.loop=loop;s.playbackRate.value=rate;const g=a.createGain();g.gain.value=vol;s.connect(g).connect(BUS[bus]||MASTER);s.start();return{s,g,stop(f=.3){try{g.gain.setTargetAtTime(0,a.currentTime,f/3);s.stop(a.currentTime+f)}catch(e){}}}}
 function tone(f,d=.15,type='sine',v=.16,slide=0,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(BUS.fx||MASTER);o.start(t);o.stop(t+d+.05)}
 const Sfx={tap(){tone(660,.1,'triangle',.1,990)},pick(){tone(420,.14,'sine',.12,760)},drop(){tone(260,.12,'triangle',.1)},
@@ -323,22 +326,36 @@ let SKIPTOK=0;function skipSpeech(){SKIPTOK++;if(CUR)CUR.cancel();try{speechSynt
 /* ---------- stacked-alpha video ---------- */
 const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2((p.x+1.)*.5,(1.-p.y)*.5);gl_Position=vec4(p,0.,1.);}';
 const FS='precision mediump float;varying vec2 v;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(v.x,v.y*.5)).rgb;float a=texture2D(t,vec2(v.x,.5+v.y*.5)).r;gl_FragColor=vec4(c*a,a);}';
-function GLView(cv){const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)return null;
- const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
+/* ONE shared WebGL context for every clip (browsers allow ~8-16 contexts; going over makes the oldest ones go blank).
+   Each clip canvas is a plain 2D canvas: the frame is rendered on the shared GL canvas then copied in.
+   A 2D canvas keeps its last good frame, so nothing ever turns into an empty/white box. */
+const GLR={cv:document.createElement('canvas'),gl:null,lost:false};GLR.cv.width=1024;GLR.cv.height=1024;
+function glInit(){const gl=GLR.cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,preserveDrawingBuffer:false});if(!gl)return false;
+ const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- return{draw(vd){if(vd.readyState<2)return;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,vd);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}}
+ GLR.gl=gl;GLR.lost=false;return true}
+GLR.cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLR.lost=true});
+GLR.cv.addEventListener('webglcontextrestored',()=>{glInit()});
+glInit();
+function GLView(cv){if(!GLR.gl)return null;const ctx=cv.getContext('2d');if(!ctx)return null;let lv=null,lt=-1;
+ return{draw(vd){const gl=GLR.gl;if(!gl||GLR.lost||!vd||vd.readyState<2||!vd.videoWidth)return false;const w=cv.width,h=cv.height;if(!w||!h)return false;
+  if(vd===lv&&vd.currentTime===lt&&!vd.seeking)return true; /* same frame already on this canvas: skip the copy */
+  try{if(w>GLR.cv.width||h>GLR.cv.height){GLR.cv.width=Math.max(w,GLR.cv.width);GLR.cv.height=Math.max(h,GLR.cv.height)}
+   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,vd);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+   if(gl.isContextLost())return false;ctx.clearRect(0,0,w,h);ctx.drawImage(GLR.cv,0,GLR.cv.height-h,w,h,0,0,w,h);lv=vd;lt=vd.currentTime;return true}catch(e){return false}}}}
 function mkVideo(){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';return v}
-const VCACHE={};async function blobUrl(src){if(!VCACHE[src]){VCACHE[src]=fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b))}return VCACHE[src]}
-async function loadVid(v,src){try{v.src=await blobUrl(src);await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;v.load()});return true}catch(e){return false}}
+const VCACHE={};async function blobUrl(src){if(!VCACHE[src]){VCACHE[src]=fetchRetry(src).then(r=>r.blob()).then(b=>URL.createObjectURL(b));VCACHE[src].catch(()=>{delete VCACHE[src]})}return VCACHE[src]}
+async function loadVid(v,src){try{v.src=await blobUrl(src);return await withTimeout(new Promise((res)=>{v.onloadeddata=()=>res(true);v.onerror=()=>res(false);v.load();if(v.readyState>=2)res(true)}),15000,false)}catch(e){return false}}
 function prime(v){const p=v.play();if(p&&p.then)p.then(()=>{if(!v.loop){v.pause();v.currentTime=0}}).catch(()=>{})}
 function seek0(v){return new Promise(r=>{if(v.currentTime===0)return r();v.addEventListener('seeked',r,{once:true});v.currentTime=0})}
-const DRAW=new Set();(function drawLoop(){DRAW.forEach(c=>c.gl.draw(c.vd));requestAnimationFrame(drawLoop)})();
+const DRAW=new Set();(function drawLoop(){requestAnimationFrame(drawLoop);DRAW.forEach(c=>{try{c.gl.draw(c.vd)}catch(e){}})})();
+const ALLCLIPS=new Set();
 function Clip(src,x,y,w,h,z,parent){const cv=document.createElement('canvas');cv.className='vclip';Object.assign(cv.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',zIndex:z});(parent||world).appendChild(cv);
- const vd=mkVideo();const C={cv,vd,ok:false};
+ const vd=mkVideo();const C={cv,vd,ok:false};ALLCLIPS.add(C);
  C.load=async()=>{C.ok=await loadVid(vd,src);if(C.ok){cv.width=vd.videoWidth;cv.height=vd.videoHeight/2;C.gl=GLView(cv);C.ok=!!C.gl}return C.ok};
- C.showFirst=async()=>{if(!C.ok)return false;vd.pause();await seek0(vd);C.gl.draw(vd);cv.style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true};
- C.loop=()=>{if(!C.ok)return false;vd.loop=true;cv.style.display='block';DRAW.add(C);const p=vd.play();p&&p.catch&&p.catch(()=>{});return true};
+ C.showFirst=async()=>{if(!C.ok)return false;vd.pause();await seek0(vd);if(!C.gl.draw(vd))return false;cv.style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true};
+ C.loop=()=>{if(!C.ok)return false;vd.loop=true;cv.style.visibility='hidden';cv.style.display='block';const sh=()=>{if(C.gl.draw(vd))cv.style.visibility='';else if(DRAW.has(C))requestAnimationFrame(sh)};requestAnimationFrame(sh);DRAW.add(C);const p=vd.play();p&&p.catch&&p.catch(()=>{});return true};
  C.stop=()=>{DRAW.delete(C);vd.pause()};
  C.play=()=>new Promise(res=>{if(!C.ok)return res(false);vd.loop=false;DRAW.add(C);vd.onended=()=>{DRAW.delete(C);C.gl.draw(vd);res(true)};const p=vd.play();if(p&&p.catch)p.catch(()=>{DRAW.delete(C);res(false)})});
  C.hide=()=>{C.stop();cv.style.display='none'};
@@ -347,8 +364,8 @@ function Clip(src,x,y,w,h,z,parent){const cv=document.createElement('canvas');cv
 /* ---------- Zico guide ---------- */
 const Z={cv:$('#zcv'),img:$('#zimg'),v:{},cur:null,gl:null,ok:false,tok:0};
 const ZCL=['idle','talk','point','clap','cheer','think'];
-async function zLoad(){Z.gl=GLView(Z.cv);if(!Z.gl)return;const r=await Promise.all(ZCL.map(async k=>{const v=mkVideo();Z.v[k]=v;return loadVid(v,'vid/zico_'+k+'.mp4')}));Z.ok=r.every(Boolean);if(Z.ok){(function loop(){if(Z.cur)Z.gl.draw(Z.cur);requestAnimationFrame(loop)})();zIdle()}}
-function zPlay(k,loop){if(!Z.ok)return;const t=++Z.tok;Object.values(Z.v).forEach(v=>{if(v!==Z.v[k])v.pause()});const v=Z.v[k];v.loop=!!loop;v.currentTime=0;Z.cur=v;Z.img.style.display='none';const p=v.play();p&&p.catch&&p.catch(()=>{});if(!loop)v.onended=()=>{if(t===Z.tok)zIdle()}}
+async function zLoad(){Z.gl=GLView(Z.cv);if(!Z.gl)return;const r=await Promise.all(ZCL.map(async k=>{const v=mkVideo();Z.v[k]=v;return loadVid(v,'vid/zico_'+k+'.mp4')}));Z.ok=r.every(Boolean);if(Z.ok){(function loop(){requestAnimationFrame(loop);try{if(Z.cur&&Z.gl.draw(Z.cur)&&Z.img.style.display!=='none'){Z.img.style.display='none'}}catch(e){}})();zIdle()}}
+function zPlay(k,loop){if(!Z.ok)return;const t=++Z.tok;Object.values(Z.v).forEach(v=>{if(v!==Z.v[k])v.pause()});const v=Z.v[k];v.loop=!!loop;v.currentTime=0;Z.cur=v;const p=v.play();p&&p.catch&&p.catch(()=>{});if(!loop)v.onended=()=>{if(t===Z.tok)zIdle()}}
 function zIdle(){zPlay('idle',true)}
 let LAST='Z01';
 let BUBT=null,SAYN=0;
@@ -385,7 +402,7 @@ const P={
 const KEYOF={ladder:'cat',nozzle:'plant',wrench:'pipe'};
 const ZONES={};
 function mkZone(k){const z=P[k].zone,d=document.createElement('div');d.className='zone';Object.assign(d.style,{left:z.x+'px',top:z.y+'px',width:z.w+'px',height:z.h+'px',zIndex:50});world.appendChild(d);ZONES[k]=d}
-function img(src,x,y,w,z,cls){const i=new Image();i.src='img/'+src+'.webp';i.className=cls||'';i.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;z-index:${z}`;i.draggable=false;world.appendChild(i);return i}
+function img(src,x,y,w,z,cls){const i=new Image();let tries=0;i.onerror=()=>{if(tries++<3)setTimeout(()=>{i.src='img/'+src+'.webp?r='+tries},500*tries)};i.src='img/'+src+'.webp';i.className=cls||'';i.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;z-index:${z}`;i.draggable=false;world.appendChild(i);return i}
 
 let S,EL={},CLIPS={},BF=[];
 /* ---- extra things the child can play with in the garden (no task, just fun) ----
@@ -410,7 +427,8 @@ function buildToys(){TOYC={};TOYS_ON={win:true,door:true,ballSide:1,ballJoke:fal
  EL.ball=img('football',452,752,56,131);EL.ball.style.cursor='pointer';EL.ball.addEventListener('pointerdown',e=>{e.stopPropagation();ballKick()})}
 async function toggleToy(k){if(!S||S.busy||TOYS_ON[k+'Busy'])return;const t=TOYS[k],closing=TOYS_ON[k];TOYS_ON[k+'Busy']=true;
  const c=TOYC[k+(closing?'C':'O')];playBuf(BUF[closing?t.close:t.open],{vol:.9});
- if(c.ok){await c.showFirst();if(!closing)EL[k+'Closed'].style.display='none';await c.play();
+ const still=EL[k+'Closed'];try{await still.decode()}catch(e){}
+ if(c.ok&&await c.showFirst()){if(!closing)still.style.display='none';await c.play();
    if(closing)EL[k+'Closed'].style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));c.hide()}
  else EL[k+'Closed'].style.display=closing?'block':'none';
  TOYS_ON[k]=!closing;TOYS_ON[k+'Busy']=false}
@@ -421,7 +439,7 @@ function ballKick(){const b=EL.ball;if(!S||b._moving)return;b._moving=true;const
  an.onfinish=()=>{b.style.left=(x0+d*124)+'px';b.style.transform=`rotate(${(d*400)%360}deg)`;b._moving=false};
  if(!TOYS_ON.ballJoke&&!S.busy&&!CUR){TOYS_ON.ballJoke=true;setTimeout(()=>{if(S.busy||CUR)return;if(VOX.Z24)say('Z24','cheer');else{zPlay('cheer');Sfx.happy()}},700)}}
 function build(){
- world.innerHTML='';BF=[];DRAW.clear();
+ ALLCLIPS.forEach(c=>{try{c.vd.pause();c.vd.onended=null}catch(e){}});ALLCLIPS.clear();world.innerHTML='';BF=[];DRAW.clear();
  EL.pipeFix=img('pipe_fixed_patch',900,452.9,105.9,52);EL.pipeFix.style.opacity=0;EL.pipeFix.style.pointerEvents='none';
  EL.pipeHit=document.createElement('div');Object.assign(EL.pipeHit.style,{position:'absolute',left:'895px',top:'470px',width:'110px',height:'70px',zIndex:56,cursor:'pointer'});world.appendChild(EL.pipeHit);
  CLIPS.scared=Clip('vid/cat_scared.mp4',CAT_SCARED.x,CAT_SCARED.y,CAT_SCARED.w,CAT_SCARED.h,112);
@@ -580,7 +598,12 @@ async function loadSounds(){const S2={amb:'snd/garden_amb.mp3',spray:'snd/water_
  let ids=[];try{const r=await fetch('voice/voices.json');if(r.ok)ids=await r.json()}catch(e){}
  await Promise.all(ids.filter(id=>LINES[id]).map(async id=>{VOX[id]=await loadBuf('voice/'+id+'.mp3')}))}
 new MutationObserver(()=>mixSet('modal',['#overlay','#end','#final'].some(q=>$(q).classList.contains('on')))).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
-const READY=(async()=>{await reset();await zLoad();await unrollLoad()})();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}
+ DRAW.forEach(c=>{if(c.vd.loop&&c.vd.paused){const p=c.vd.play();p&&p.catch&&p.catch(()=>{})}});
+ if(Z.cur&&Z.cur.loop&&Z.cur.paused){const p=Z.cur.play();p&&p.catch&&p.catch(()=>{})}});
+document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}},true);
+window.addEventListener('error',e=>{console.warn('handled',e.message)});window.addEventListener('unhandledrejection',e=>{e.preventDefault();console.warn('handled',e.reason)});
+const READY=(async()=>{await reset();await zLoad();await unrollLoad();await Promise.allSettled([...document.images].map(i=>i.decode?i.decode():0))})();
 async function intro(){S.started=true;S.busy=true;drips(true);loopOn('amb',.45);
  S.meowT=setInterval(()=>{if(!S.cat&&!CUR)Sfx.meow()},7000);
  await sleep(300);await say('Z01','talk');await say('Z02','point');await say('Z03','talk');S.busy=false;S.last=performance.now()}
