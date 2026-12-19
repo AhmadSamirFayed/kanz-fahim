@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
 <meta name="theme-color" content="#1d2b1f">
 <meta name="format-detection" content="telephone=no">
-<title>حلقة الحديقة — كنز الجد فهيم v21</title>
+<title>حلقة الحديقة — كنز الجد فهيم v22</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -211,7 +211,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v21</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v22</div></div>
 </div>
 <script>
 "use strict";
@@ -226,7 +226,6 @@ const LINES={
  Z01:'السلام عليكم! أنا زيكو. النهارده عندنا مهمة في حديقة جدو!',
  Z02:'فيه حاجات في الحديقة مش مظبوطة… بُص وسمّع كويس، واكتشفها بنفسك!',
  Z03:'قول معايا: بسم الله… ولو احتجت مساعدة، دوس على الفانوس.',
- Z24:'مش وقت الكورة دلوقتي… نخلّص مهمتنا الأول!',
  Z04:'القطة محتاجة حاجة طويلة تنزل عليها… فيه حاجة مسنودة على الحيطة!',
  Z05:'برافو! السلم بقا عالشجرة… يلا يا قطقوطة، انزلي!',
  Z06:'القطة نزلت بالسلامة! إنت قلبك مليان رحمة وشاطر كمان.',
@@ -422,7 +421,7 @@ const BF_SPOTS=[[180,300],[760,560],[110,520],[560,170],[860,240],[330,640],[640
 function bfMove(b){if(b.tx!=null)return;const o=BF.filter(q=>q!==b).map(q=>[q.tx??q.x,q.ty??q.y]);
  const c=BF_SPOTS.filter(([x,y])=>Math.hypot(x-b.x,y-b.y)>220&&o.every(([ox,oy])=>Math.hypot(x-ox,y-oy)>200));const [x,y]=c[Math.floor(Math.random()*c.length)]||BF_SPOTS[0];
  b.tx=x;b.ty=y;b.boost=40;[1047,1319,1568,2093].forEach((f,i)=>setTimeout(()=>tone(f,.5,'sine',.07,f*1.004),i*85))}
-function buildToys(){TOYC={};TOYS_ON={win:true,door:true,ballSide:1,ballJoke:false};
+function buildToys(){TOYC={};TOYS_ON={win:true,door:true,ballSide:1};
  for(const k in TOYS){const t=TOYS[k];
   EL[k+'Closed']=img(k+'_closed',t.x,t.y,t.w,t.z);EL[k+'Closed'].style.height=t.h+'px';EL[k+'Closed'].style.display='none';EL[k+'Closed'].style.pointerEvents='none';
   TOYC[k+'C']=Clip('vid/'+k+'_close.mp4',t.x,t.y,t.w,t.h,t.z+1);TOYC[k+'O']=Clip('vid/'+k+'_open.mp4',t.x,t.y,t.w,t.h,t.z+1);
@@ -442,8 +441,7 @@ function ballKick(){const b=EL.ball;if(!S||b._moving)return;b._moving=true;const
  const fr=[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${d*40}px,-46px) rotate(${d*140}deg)`,offset:.28},{transform:`translate(${d*78}px,0) rotate(${d*270}deg) scale(1.08,.9)`,offset:.5},{transform:`translate(${d*100}px,-16px) rotate(${d*330}deg)`,offset:.7},{transform:`translate(${d*116}px,0) rotate(${d*380}deg) scale(1.04,.95)`,offset:.85},{transform:`translate(${d*124}px,0) rotate(${d*400}deg)`}];
  const an=b.animate(fr,{duration:1200,easing:'ease-out'});
  [[0,.9],[600,.55],[1020,.3]].forEach(([t,v])=>setTimeout(()=>{tone(150,.16,'sine',.35*v,70);tone(420,.05,'triangle',.08*v)},t));
- an.onfinish=()=>{b.style.left=(x0+d*124)+'px';b.style.transform=`rotate(${(d*400)%360}deg)`;b._moving=false};
- if(!TOYS_ON.ballJoke&&!S.busy&&!CUR){TOYS_ON.ballJoke=true;setTimeout(()=>{if(S.busy||CUR)return;if(VOX.Z24)say('Z24','cheer');else{zPlay('cheer');Sfx.happy()}},700)}}
+ an.onfinish=()=>{b.style.left=(x0+d*124)+'px';b.style.transform=`rotate(${(d*400)%360}deg)`;b._moving=false};}
 function build(){
  ALLCLIPS.forEach(c=>{try{c.vd.pause();c.vd.onended=null}catch(e){}});ALLCLIPS.clear();world.innerHTML='';BF=[];DRAW.clear();
  EL.pipeFix=img('pipe_fixed_patch',900,452.9,105.9,52);EL.pipeFix.style.opacity=0;EL.pipeFix.style.pointerEvents='none';

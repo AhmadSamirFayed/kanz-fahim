@@ -136,8 +136,7 @@ async def ball_and_butterflies(ctx):
     await g.tap(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2); await g.pg.wait_for_timeout(1500)
     r2 = await g.stage_rect('EL.ball')
     check(abs(r2['x'] - x0) > 60, 'ball did not move when tapped')
-    await g.pg.wait_for_timeout(600)
-    check(await g.js('TOYS_ON.ballJoke'), 'Zico ball joke did not trigger the first time')
+    check(not await g.js('!!CUR'), 'the ball must not make Zico talk (the ball line was cancelled in v22)')
     await g.wait_idle()
     for i in range(2):
         pos = await g.js(f'[parseFloat(BF[{i}].d.style.left)+38,parseFloat(BF[{i}].d.style.top)+30]')
