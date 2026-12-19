@@ -1,0 +1,27 @@
+# GitHub Actions: runs the game test suite on every push to the repo.
+# Copy to .github/workflows/tests.yml in the game repository.
+name: game-tests
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q playwright pillow
+      - name: run all tests (uses the runner's Google Chrome)
+        run: python tests/run_tests.py . --report test-report
+      - name: keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: test-report

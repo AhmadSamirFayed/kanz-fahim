@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
 <meta name="theme-color" content="#1d2b1f">
 <meta name="format-detection" content="telephone=no">
-<title>حلقة الحديقة — كنز الجد فهيم v20</title>
+<title>حلقة الحديقة — كنز الجد فهيم v21</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -211,7 +211,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v20</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v21</div></div>
 </div>
 <script>
 "use strict";
@@ -427,7 +427,7 @@ function buildToys(){TOYC={};TOYS_ON={win:true,door:true,ballSide:1,ballJoke:fal
   EL[k+'Closed']=img(k+'_closed',t.x,t.y,t.w,t.z);EL[k+'Closed'].style.height=t.h+'px';EL[k+'Closed'].style.display='none';EL[k+'Closed'].style.pointerEvents='none';
   TOYC[k+'C']=Clip('vid/'+k+'_close.mp4',t.x,t.y,t.w,t.h,t.z+1);TOYC[k+'O']=Clip('vid/'+k+'_open.mp4',t.x,t.y,t.w,t.h,t.z+1);
   [TOYC[k+'C'],TOYC[k+'O']].forEach(c=>c.cv.style.pointerEvents='none');
-  const h=document.createElement('div');Object.assign(h.style,{position:'absolute',left:t.hit.x+'px',top:t.hit.y+'px',width:t.hit.w+'px',height:t.hit.h+'px',zIndex:57,cursor:'pointer'});world.appendChild(h);
+  const h=document.createElement('div');h.className='toyhit';h.dataset.k=k;EL[k+'Hit']=h;Object.assign(h.style,{position:'absolute',left:t.hit.x+'px',top:t.hit.y+'px',width:t.hit.w+'px',height:t.hit.h+'px',zIndex:57,cursor:'pointer'});world.appendChild(h);
   h.addEventListener('pointerdown',e=>{e.stopPropagation();toggleToy(k)})}
  EL.ball=img('football',452,752,56,131);EL.ball.style.cursor='pointer';EL.ball.addEventListener('pointerdown',e=>{e.stopPropagation();ballKick()})}
 async function toggleToy(k){if(!S)return;if(TOYS_ON[k+'Busy']){TOYS_ON[k+'Again']=!TOYS_ON[k+'Again'];return}const t=TOYS[k],closing=TOYS_ON[k];TOYS_ON[k+'Busy']=true;TOYS_ON[k+'Again']=false;try{
@@ -613,7 +613,7 @@ window.addEventListener('error',e=>{console.warn('handled',e.message)});window.a
 function nudge(el){if(!el||el._ng)return;el._ng=1;const t=getComputedStyle(el).transform;const b=t&&t!=='none'?t+' ':'';el.animate([{transform:b+'rotate(0)'},{transform:b+'rotate(-6deg)'},{transform:b+'rotate(6deg)'},{transform:b+'rotate(-3deg)'},{transform:b+'rotate(0)'}],{duration:420});tone(660,.08,'sine',.06,560);setTimeout(()=>el._ng=0,450)}
 const DBL={t:0,x:0,y:0};
 document.addEventListener('pointerdown',e=>{const now=performance.now(),near=Math.hypot(e.clientX-DBL.x,e.clientY-DBL.y)<140*SC;
- const dbl=now-DBL.t<450&&near;DBL.t=dbl?0:now;DBL.x=e.clientX;DBL.y=e.clientY;if(!dbl)return;
+ const dbl=now-DBL.t<500&&near;DBL.t=dbl?0:now;DBL.x=e.clientX;DBL.y=e.clientY;if(!dbl)return;
  const ov=$('#overlay').classList.contains('on'),sk=$('#vskip');
  if(ov&&sk&&!sk.classList.contains('hid')&&sk.onclick){sk.onclick({stopPropagation(){}});return}
  if(CUR){skipSpeech()}},true);
