@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
 <meta name="theme-color" content="#1d2b1f">
 <meta name="format-detection" content="telephone=no">
-<title>حلقة الحديقة — كنز الجد فهيم v19</title>
+<title>حلقة الحديقة — كنز الجد فهيم v20</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -37,8 +37,8 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
 #zico canvas,#zico img{position:absolute;left:0;top:0;width:256px;height:440px}
 /* parchment speech note */
 #bub{position:absolute;left:1000px;top:200px;width:530px;min-height:250px;padding:64px 46px 34px 46px;background:url(img/note_title.webp) center/100% 100% no-repeat;font-size:27px;font-weight:700;color:#4a2a0c;line-height:1.5;text-align:center;z-index:880;filter:drop-shadow(0 10px 12px #0005);transform:scale(0) rotate(-3deg);transform-origin:85% 100%;transition:transform .35s cubic-bezier(.2,1.5,.4,1);cursor:pointer;display:flex;align-items:center;justify-content:center}
-#bub:not(.on){pointer-events:none}#bub.on{transform:scale(1) rotate(0)}
-#bub .ctl{position:absolute;bottom:-14px;left:40px;display:flex;gap:8px}
+#bub{pointer-events:none!important}#bub.on button{pointer-events:auto}#bub.on{transform:scale(1) rotate(0)}
+#bub .ctl{position:absolute;bottom:-14px;right:70px;display:flex;gap:8px} /* buttons sit over plain wall, never over the window/door */
 #bx{position:absolute;top:30px;left:26px;width:46px;height:46px;border-radius:50%;border:3px solid #7a4a1e;background:#fff3dc;color:#7a4a1e;font:900 26px/38px Cairo,sans-serif;cursor:pointer;padding:0;box-shadow:0 3px 0 #7a4a1e55}
 #bx:hover{background:#ffe6b0}
 #bub.txtoff.on{transform:scale(0) rotate(-3deg)}
@@ -211,7 +211,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v19</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v20</div></div>
 </div>
 <script>
 "use strict";
@@ -347,7 +347,7 @@ function GLView(cv){if(!GLR.gl)return null;const ctx=cv.getContext('2d');if(!ctx
 function mkVideo(){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';return v}
 const VCACHE={};async function blobUrl(src){if(!VCACHE[src]){VCACHE[src]=fetchRetry(src).then(r=>r.blob()).then(b=>URL.createObjectURL(b));VCACHE[src].catch(()=>{delete VCACHE[src]})}return VCACHE[src]}
 async function loadVid(v,src){try{v.src=await blobUrl(src);return await withTimeout(new Promise((res)=>{v.onloadeddata=()=>res(true);v.onerror=()=>res(false);v.load();if(v.readyState>=2)res(true)}),15000,false)}catch(e){return false}}
-function prime(v){const p=v.play();if(p&&p.then)p.then(()=>{if(!v.loop){v.pause();v.currentTime=0}}).catch(()=>{})}
+function prime(v){if(v._busy||!v.paused)return;const p=v.play();if(p&&p.then)p.then(()=>{if(!v.loop){v.pause();v.currentTime=0}}).catch(()=>{})}
 function seek0(v){return new Promise(r=>{if(v.currentTime===0)return r();v.addEventListener('seeked',r,{once:true});v.currentTime=0})}
 const DRAW=new Set();(function drawLoop(){requestAnimationFrame(drawLoop);DRAW.forEach(c=>{try{c.gl.draw(c.vd)}catch(e){}})})();
 const ALLCLIPS=new Set();
@@ -357,7 +357,12 @@ function Clip(src,x,y,w,h,z,parent){const cv=document.createElement('canvas');cv
  C.showFirst=async()=>{if(!C.ok)return false;vd.pause();await seek0(vd);if(!C.gl.draw(vd))return false;cv.style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true};
  C.loop=()=>{if(!C.ok)return false;vd.loop=true;cv.style.visibility='hidden';cv.style.display='block';const sh=()=>{if(C.gl.draw(vd))cv.style.visibility='';else if(DRAW.has(C))requestAnimationFrame(sh)};requestAnimationFrame(sh);DRAW.add(C);const p=vd.play();p&&p.catch&&p.catch(()=>{});return true};
  C.stop=()=>{DRAW.delete(C);vd.pause()};
- C.play=()=>new Promise(res=>{if(!C.ok)return res(false);vd.loop=false;DRAW.add(C);vd.onended=()=>{DRAW.delete(C);C.gl.draw(vd);res(true)};const p=vd.play();if(p&&p.catch)p.catch(()=>{DRAW.delete(C);res(false)})});
+ C.play=()=>new Promise(res=>{if(!C.ok)return res(false);vd.loop=false;vd._busy=true;DRAW.add(C);let done=false;
+  const fin=ok=>{if(done)return;done=true;clearTimeout(to);vd.onended=null;vd.onpause=null;vd._busy=false;DRAW.delete(C);try{C.gl.draw(vd)}catch(e){}res(ok)};
+  vd.onended=()=>fin(true);
+  vd.onpause=()=>{if(done||vd.ended)return;setTimeout(()=>{if(done||vd.ended||!vd.paused)return;const p=vd.play();p&&p.catch&&p.catch(()=>fin(false))},30)}; /* someone paused it: carry on */
+  const to=setTimeout(()=>fin(true),((vd.duration||3)/(vd.playbackRate||1))*1000+1500); /* never wait forever */
+  const p=vd.play();if(p&&p.catch)p.catch(()=>fin(false))});
  C.hide=()=>{C.stop();cv.style.display='none'};
  return C}
 
@@ -371,7 +376,7 @@ let LAST='Z01';
 let BUBT=null,SAYN=0;
 function hideBub(){clearTimeout(BUBT);$('#bub').classList.remove('on');$('#mini').classList.remove('on')}
 async function say(id,clip){clearTimeout(BUBT);const n=++SAYN;LAST=id;$('#btxt').textContent=LINES[id];$('#bub').classList.add('on');setTxt(TXTOFF);if(clip&&clip!=='talk')zPlay(clip);else zPlay('talk',true);await speakId(id);if(!clip||clip==='talk')zIdle();if(n===SAYN)BUBT=setTimeout(()=>{if(n===SAYN&&!CUR)hideBub()},6000)}
-$('#bub').addEventListener('pointerdown',e=>{e.stopPropagation();skipSpeech()});
+
 /* ---- score bar: stars + coins grow with every good deed (never taken away) ---- */
 const PTS={s:0,c:0};
 function scoreShow(){$('#score').classList.add('on');$('#scSn').textContent=PTS.s;$('#scCn').textContent=PTS.c}
@@ -425,13 +430,14 @@ function buildToys(){TOYC={};TOYS_ON={win:true,door:true,ballSide:1,ballJoke:fal
   const h=document.createElement('div');Object.assign(h.style,{position:'absolute',left:t.hit.x+'px',top:t.hit.y+'px',width:t.hit.w+'px',height:t.hit.h+'px',zIndex:57,cursor:'pointer'});world.appendChild(h);
   h.addEventListener('pointerdown',e=>{e.stopPropagation();toggleToy(k)})}
  EL.ball=img('football',452,752,56,131);EL.ball.style.cursor='pointer';EL.ball.addEventListener('pointerdown',e=>{e.stopPropagation();ballKick()})}
-async function toggleToy(k){if(!S||S.busy||TOYS_ON[k+'Busy'])return;const t=TOYS[k],closing=TOYS_ON[k];TOYS_ON[k+'Busy']=true;
+async function toggleToy(k){if(!S)return;if(TOYS_ON[k+'Busy']){TOYS_ON[k+'Again']=!TOYS_ON[k+'Again'];return}const t=TOYS[k],closing=TOYS_ON[k];TOYS_ON[k+'Busy']=true;TOYS_ON[k+'Again']=false;try{
  const c=TOYC[k+(closing?'C':'O')];playBuf(BUF[closing?t.close:t.open],{vol:.9});
  const still=EL[k+'Closed'];try{await still.decode()}catch(e){}
  if(c.ok&&await c.showFirst()){if(!closing)still.style.display='none';await c.play();
    if(closing)EL[k+'Closed'].style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));c.hide()}
  else EL[k+'Closed'].style.display=closing?'block':'none';
- TOYS_ON[k]=!closing;TOYS_ON[k+'Busy']=false}
+ }catch(e){EL[k+'Closed'].style.display=closing?'block':'none';try{TOYC[k+'C'].hide();TOYC[k+'O'].hide()}catch(_){}}
+ TOYS_ON[k]=!closing;TOYS_ON[k+'Busy']=false;if(TOYS_ON[k+'Again']){TOYS_ON[k+'Again']=false;setTimeout(()=>toggleToy(k),60)}}
 function ballKick(){const b=EL.ball;if(!S||b._moving)return;b._moving=true;const d=TOYS_ON.ballSide;TOYS_ON.ballSide=-d;const x0=parseFloat(b.style.left);
  const fr=[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${d*40}px,-46px) rotate(${d*140}deg)`,offset:.28},{transform:`translate(${d*78}px,0) rotate(${d*270}deg) scale(1.08,.9)`,offset:.5},{transform:`translate(${d*100}px,-16px) rotate(${d*330}deg)`,offset:.7},{transform:`translate(${d*116}px,0) rotate(${d*380}deg) scale(1.04,.95)`,offset:.85},{transform:`translate(${d*124}px,0) rotate(${d*400}deg)`}];
  const an=b.animate(fr,{duration:1200,easing:'ease-out'});
@@ -470,7 +476,7 @@ function setNozzle(held){const n=EL.nozzle;if(held){n.dataset.held=1;n.src='img/
 
 /* ---------- drag & drop ---------- */
 function drag(el){let off=null,hot=null;
- el.addEventListener('pointerdown',e=>{if(S.busy||el.dataset.lock)return;e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);const k=el.dataset.k;if(k==='nozzle')setNozzle(true);const p=toStage(e.clientX,e.clientY);off={x:p.x-parseFloat(el.style.left),y:p.y-parseFloat(el.style.top)};if(k==='nozzle'){off={x:el.offsetWidth*.4,y:el.offsetWidth*.5}}
+ el.addEventListener('pointerdown',e=>{if(el.dataset.lock)return;if(S.busy){nudge(el);return}e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);const k=el.dataset.k;if(k==='nozzle')setNozzle(true);const p=toStage(e.clientX,e.clientY);off={x:p.x-parseFloat(el.style.left),y:p.y-parseFloat(el.style.top)};if(k==='nozzle'){off={x:el.offsetWidth*.4,y:el.offsetWidth*.5}}
    el.classList.add('drag');el.classList.remove('glow');if(k==='wrench')el.style.zIndex=900;Sfx.pick();clearHint();showZones(true)});
  el.addEventListener('pointermove',e=>{if(!off)return;const p=toStage(e.clientX,e.clientY);el.style.left=(p.x-off.x)+'px';el.style.top=(p.y-off.y)+'px';if(el.dataset.k==='nozzle')drawHose();const z=zoneAt(p);if(z!==hot){hot&&ZONES[hot].classList.remove('hot');hot=z;hot&&ZONES[hot].classList.add('hot')}});
  const up=async e=>{if(!off)return;off=null;el.classList.remove('drag');showZones(false);hot&&ZONES[hot].classList.remove('hot');const p=toStage(e.clientX,e.clientY);const z=zoneAt(p);hot=null;S.last=performance.now();
@@ -603,6 +609,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;try{
  if(Z.cur&&Z.cur.loop&&Z.cur.paused){const p=Z.cur.play();p&&p.catch&&p.catch(()=>{})}});
 document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}},true);
 window.addEventListener('error',e=>{console.warn('handled',e.message)});window.addEventListener('unhandledrejection',e=>{e.preventDefault();console.warn('handled',e.reason)});
+/* a task thing tapped while another task is still finishing: a small wiggle + soft sound = "wait a second", never silence */
+function nudge(el){if(!el||el._ng)return;el._ng=1;const t=getComputedStyle(el).transform;const b=t&&t!=='none'?t+' ':'';el.animate([{transform:b+'rotate(0)'},{transform:b+'rotate(-6deg)'},{transform:b+'rotate(6deg)'},{transform:b+'rotate(-3deg)'},{transform:b+'rotate(0)'}],{duration:420});tone(660,.08,'sine',.06,560);setTimeout(()=>el._ng=0,450)}
+const DBL={t:0,x:0,y:0};
+document.addEventListener('pointerdown',e=>{const now=performance.now(),near=Math.hypot(e.clientX-DBL.x,e.clientY-DBL.y)<140*SC;
+ const dbl=now-DBL.t<450&&near;DBL.t=dbl?0:now;DBL.x=e.clientX;DBL.y=e.clientY;if(!dbl)return;
+ const ov=$('#overlay').classList.contains('on'),sk=$('#vskip');
+ if(ov&&sk&&!sk.classList.contains('hid')&&sk.onclick){sk.onclick({stopPropagation(){}});return}
+ if(CUR){skipSpeech()}},true);
 const READY=(async()=>{await reset();await zLoad();await unrollLoad();await Promise.allSettled([...document.images].map(i=>i.decode?i.decode():0))})();
 async function intro(){S.started=true;S.busy=true;drips(true);loopOn('amb',.45);
  S.meowT=setInterval(()=>{if(!S.cat&&!CUR)Sfx.meow()},7000);
