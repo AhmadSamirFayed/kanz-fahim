@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="كنز الجد فهيم">
 <meta name="theme-color" content="#1d2b1f">
 <meta name="format-detection" content="telephone=no">
-<title>حلقة الحديقة — كنز الجد فهيم v17</title>
+<title>حلقة الحديقة — كنز الجد فهيم v18</title>
 <style>
 @font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2')}
 @font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2) format('woff2')}
@@ -211,7 +211,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webki
   <div id="overlay"><div id="vwrap"><canvas id="vunroll" width="964" height="626"></canvas><div id="vcard"><div id="vlabel"></div><div id="vtext"></div><div id="vref"></div><div id="vmean"></div><div class="vctl"><button class="btn sec" id="vskip">تخطّي ⏭</button><button class="btn hid" id="vbtn">يلا نكمّل</button></div></div></div></div>
   <div id="end"><h2 id="endT">برافو يا بطل!</h2><div class="stars"></div><div class="badges"></div><div class="tease" id="endTease">حديقة جدو فرحانة بيك… والخطوة الجاية: تحدّي الفانوس والهلال!</div><div class="endbtns"><button class="btn sec" id="again">🔁 العب تاني</button><button class="btn" id="next">الخطوة الجاية ▶</button></div></div>
   <div id="gate"><img class="glogo" src="img/logo_full.webp" alt="كنز الجد فهيم"><h2>اللعبة أحلى على الشاشة كلها</h2><button class="btn" id="gateFS"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ابدأ في ملء الشاشة</button><button class="alt" id="gateNo">كمّل من غير ملء الشاشة</button></div>
-  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v17</div></div>
+  <div id="start"><img id="slogo" src="img/logo.webp" alt="كنز الجد فهيم"><h1>حلقة: حديقة الجد فهيم</h1><p>اكتشف اللي محتاج مساعدة في الحديقة… وساعد بنفسك!</p><button class="btn" id="go">يلا نلعب</button><div class="note">نسخة v18</div></div>
 </div>
 <script>
 "use strict";
@@ -392,20 +392,21 @@ let S,EL={},CLIPS={},BF=[];
    window & door: tap = close / tap again = open (each with its own sound and its own motion clip);
    sparrow: flies away and comes back; ball: rolls and bounces (+ a Zico joke once).
    Tap areas never overlap the pipe / plant / cat areas, and everything waits while a task action plays. */
-const TOYS={win:{x:925,y:352,w:178,h:136,hit:{x:925,y:352,w:178,h:112},close:'winClose',open:'winOpen'},
-            door:{x:1138,y:363,w:114,h:244,hit:{x:1148,y:372,w:96,h:220},close:'doorClose',open:'doorOpen'}};
-const BIRD={x:665,y:118,w:70},AWAY={dx:-26,dy:-27,w:112,h:112},LAND={dx:-68,dy:-29,w:193,h:109};
+const TOYS={win:{x:907,y:341,w:214,h:150,z:53,hit:{x:925,y:352,w:178,h:112},close:'winClose',open:'winOpen'},
+            door:{x:1138,y:363,w:114,h:244,z:22,hit:{x:1148,y:372,w:96,h:220},close:'doorClose',open:'doorOpen'}};
 let TOYC={},TOYS_ON={};
-function buildToys(){TOYC={};TOYS_ON={win:true,door:true,bird:'perched',ballSide:1,ballJoke:false};
+/* butterfly tapped: it flutters off to another safe spot in the garden, with a soft wind-chime sound */
+const BF_SPOTS=[[180,300],[760,560],[110,520],[560,170],[860,240],[330,640],[640,420],[220,150]];
+function bfMove(b){if(b.tx!=null)return;const o=BF.filter(q=>q!==b).map(q=>[q.tx??q.x,q.ty??q.y]);
+ const c=BF_SPOTS.filter(([x,y])=>Math.hypot(x-b.x,y-b.y)>220&&o.every(([ox,oy])=>Math.hypot(x-ox,y-oy)>200));const [x,y]=c[Math.floor(Math.random()*c.length)]||BF_SPOTS[0];
+ b.tx=x;b.ty=y;b.boost=40;[1047,1319,1568,2093].forEach((f,i)=>setTimeout(()=>tone(f,.5,'sine',.07,f*1.004),i*85))}
+function buildToys(){TOYC={};TOYS_ON={win:true,door:true,ballSide:1,ballJoke:false};
  for(const k in TOYS){const t=TOYS[k];
-  EL[k+'Closed']=img(k+'_closed',t.x,t.y,t.w,22);EL[k+'Closed'].style.height=t.h+'px';EL[k+'Closed'].style.display='none';EL[k+'Closed'].style.pointerEvents='none';
-  TOYC[k+'C']=Clip('vid/'+k+'_close.mp4',t.x,t.y,t.w,t.h,23);TOYC[k+'O']=Clip('vid/'+k+'_open.mp4',t.x,t.y,t.w,t.h,23);
+  EL[k+'Closed']=img(k+'_closed',t.x,t.y,t.w,t.z);EL[k+'Closed'].style.height=t.h+'px';EL[k+'Closed'].style.display='none';EL[k+'Closed'].style.pointerEvents='none';
+  TOYC[k+'C']=Clip('vid/'+k+'_close.mp4',t.x,t.y,t.w,t.h,t.z+1);TOYC[k+'O']=Clip('vid/'+k+'_open.mp4',t.x,t.y,t.w,t.h,t.z+1);
   [TOYC[k+'C'],TOYC[k+'O']].forEach(c=>c.cv.style.pointerEvents='none');
   const h=document.createElement('div');Object.assign(h.style,{position:'absolute',left:t.hit.x+'px',top:t.hit.y+'px',width:t.hit.w+'px',height:t.hit.h+'px',zIndex:57,cursor:'pointer'});world.appendChild(h);
   h.addEventListener('pointerdown',e=>{e.stopPropagation();toggleToy(k)})}
- EL.bird=img('sparrow',BIRD.x,BIRD.y,BIRD.w,108);EL.bird.style.cursor='pointer';EL.bird.addEventListener('pointerdown',e=>{e.stopPropagation();birdFly()});
- TOYC.away=Clip('vid/bird_away.mp4',BIRD.x+AWAY.dx,BIRD.y+AWAY.dy,AWAY.w,AWAY.h,109);TOYC.land=Clip('vid/bird_land.mp4',BIRD.x+LAND.dx,BIRD.y+LAND.dy,LAND.w,LAND.h,109);
- [TOYC.away,TOYC.land].forEach(c=>c.cv.style.pointerEvents='none');
  EL.ball=img('football',452,752,56,131);EL.ball.style.cursor='pointer';EL.ball.addEventListener('pointerdown',e=>{e.stopPropagation();ballKick()})}
 async function toggleToy(k){if(!S||S.busy||TOYS_ON[k+'Busy'])return;const t=TOYS[k],closing=TOYS_ON[k];TOYS_ON[k+'Busy']=true;
  const c=TOYC[k+(closing?'C':'O')];playBuf(BUF[closing?t.close:t.open],{vol:.9});
@@ -413,14 +414,6 @@ async function toggleToy(k){if(!S||S.busy||TOYS_ON[k+'Busy'])return;const t=TOYS
    if(closing)EL[k+'Closed'].style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));c.hide()}
  else EL[k+'Closed'].style.display=closing?'block':'none';
  TOYS_ON[k]=!closing;TOYS_ON[k+'Busy']=false}
-async function birdFly(){if(!S||TOYS_ON.bird!=='perched')return;TOYS_ON.bird='away';const a=TOYC.away;playBuf(BUF.birdAway,{vol:.8,bus:'bg'});
- if(a.ok){await a.showFirst();EL.bird.style.display='none';a.cv.animate([{transform:'none',opacity:1,offset:0},{transform:'none',opacity:1,offset:.45},{transform:'translate(260px,-230px)',opacity:0}],{duration:a.vd.duration*1000,easing:'ease-in'});await a.play();a.hide()}
- else EL.bird.style.display='none';
- await sleep(5000+Math.random()*4000);if(!EL.bird.isConnected)return;
- const l=TOYC.land;playBuf(BUF.birdLand,{vol:.8,bus:'bg'});
- if(l.ok){await l.showFirst();l.cv.animate([{transform:'translate(-260px,-200px)',opacity:0},{transform:'none',opacity:1,offset:.55},{transform:'none',opacity:1}],{duration:l.vd.duration*1000,easing:'ease-out'});await l.play();EL.bird.style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));l.hide()}
- else EL.bird.style.display='block';
- TOYS_ON.bird='perched'}
 function ballKick(){const b=EL.ball;if(!S||b._moving)return;b._moving=true;const d=TOYS_ON.ballSide;TOYS_ON.ballSide=-d;const x0=parseFloat(b.style.left);
  const fr=[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${d*40}px,-46px) rotate(${d*140}deg)`,offset:.28},{transform:`translate(${d*78}px,0) rotate(${d*270}deg) scale(1.08,.9)`,offset:.5},{transform:`translate(${d*100}px,-16px) rotate(${d*330}deg)`,offset:.7},{transform:`translate(${d*116}px,0) rotate(${d*380}deg) scale(1.04,.95)`,offset:.85},{transform:`translate(${d*124}px,0) rotate(${d*400}deg)`}];
  const an=b.animate(fr,{duration:1200,easing:'ease-out'});
@@ -447,7 +440,7 @@ function build(){
    });
  buildToys();
  /* butterflies are tappable, but never block grabbing a tool under them (tools handle the touch first) */
- if(!world._bf){world._bf=1;world.addEventListener('pointerdown',e=>{const p=toStage(e.clientX,e.clientY);BF.forEach(b=>{const x=parseFloat(b.d.style.left)+38,y=parseFloat(b.d.style.top)+30;if(Math.hypot(p.x-x,p.y-y)<50){Sfx.happy();b.boost=90}})})}
+ if(!stage._bf){stage._bf=1;stage.addEventListener('pointerdown',e=>{const p=toStage(e.clientX,e.clientY);BF.forEach(b=>{const x=parseFloat(b.d.style.left)+38,y=parseFloat(b.d.style.top)+30;if(Math.hypot(p.x-x,p.y-y)<50)bfMove(b)})},true)}
  EL.catHit.addEventListener('pointerdown',()=>{if(S.cat)return;Sfx.meow();S.seen.cat=1;if(!S.busy)say('Z07','talk')});
  EL.plantHit.addEventListener('pointerdown',()=>{if(S.plant||S.busy)return;Sfx.tap();S.seen.plant=1;say('Z08','talk')});
  EL.pipeHit.addEventListener('pointerdown',()=>{if(S.pipe||S.busy)return;Sfx.tap();S.seen.pipe=1;say('Z13','talk')});
@@ -479,7 +472,7 @@ function fxLoop(t){fx.clearRect(0,0,1600,900);
  parts=parts.filter(p=>p.life>0);for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.life-=p.dec;if(p.drop&&p.y>p.floor){p.life=0;if(Math.random()<.25)parts.push({x:p.x,y:p.floor,vx:(Math.random()-.5)*2,vy:-1-Math.random()*1.5,g:.25,life:.5,dec:.05,r:2,c:'#bfe8ff'});continue}
   fx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5));fx.fillStyle=p.c;if(p.star){fx.save();fx.translate(p.x,p.y);fx.rotate(t/300);fx.beginPath();for(let k=0;k<5;k++){fx.lineTo(Math.cos(k*1.2566)*p.r,Math.sin(k*1.2566)*p.r);fx.lineTo(Math.cos(k*1.2566+.628)*p.r*.45,Math.sin(k*1.2566+.628)*p.r*.45)}fx.fill();fx.restore()}else{fx.beginPath();fx.arc(p.x,p.y,p.r,0,7);fx.fill();fx.strokeStyle='#3a8fc4aa';fx.lineWidth=1.5;fx.stroke()}}
  fx.globalAlpha=1;
- BF.forEach(b=>{b.boost=Math.max(0,b.boost-1);const r=b.boost?150:60;const x=b.x+Math.sin(t/2100+b.p)*r+Math.sin(t/700+b.p)*12,y=b.y+Math.cos(t/1500+b.p)*r*.45+Math.sin(t/330+b.p)*6;const dx=Math.cos(t/2100+b.p);b.d.style.left=x+'px';b.d.style.top=y+'px';b.d.style.transform=`scaleX(${dx<0?-1:1}) rotate(${Math.sin(t/500+b.p)*8}deg)`});
+ BF.forEach(b=>{b.boost=Math.max(0,b.boost-1);if(b.tx!=null){b.x+=(b.tx-b.x)*.035;b.y+=(b.ty-b.y)*.035;if(Math.hypot(b.tx-b.x,b.ty-b.y)<2)b.tx=null}const r=b.boost?150:60;const x=b.x+Math.sin(t/2100+b.p)*r+Math.sin(t/700+b.p)*12,y=b.y+Math.cos(t/1500+b.p)*r*.45+Math.sin(t/330+b.p)*6;const dx=Math.cos(t/2100+b.p);b.d.style.left=x+'px';b.d.style.top=y+'px';b.d.style.transform=`scaleX(${dx<0?-1:1}) rotate(${Math.sin(t/500+b.p)*8}deg)`});
  requestAnimationFrame(fxLoop)}
 requestAnimationFrame(fxLoop);
 /* pipe drips (real-looking, with sound loop) */
@@ -582,7 +575,7 @@ async function finish(){S.busy=true;sparkle(800,400,60);await say('Z18','cheer')
 async function reset(){hideBub();S={busy:false,cat:false,plant:false,pipe:false,whisper:false,waterOn:false,n:0,last:performance.now(),started:false,help:{},seen:{},score:{}};$('#tapbtn').style.display='none';$('#help').classList.remove('pulse');document.querySelectorAll('.task').forEach(t=>t.classList.remove('done'));spray=null;loopOff('spray');$('#cloud').style.display='none';build();
  await Promise.all([CLIPS.cat.load(),CLIPS.plant.load(),CLIPS.scared.load(),...BF.map(b=>b.cl.load()),...Object.values(TOYC).map(c=>c.load())]);
  if(CLIPS.scared.ok){EL.catStill.style.display='none';CLIPS.scared.loop()}BF.forEach(b=>b.cl.loop())}
-async function loadSounds(){const S2={amb:'snd/garden_amb.mp3',spray:'snd/water_spray.mp3',drips:'snd/drips.mp3',wrench:'snd/wrench.mp3',meow:'snd/cat_meow.mp3',scroll:'snd/scroll.mp3',winClose:'snd/win_close.mp3',winOpen:'snd/win_open.mp3',doorClose:'snd/door_close.mp3',doorOpen:'snd/door_open.mp3',birdAway:'snd/bird_away.mp3',birdLand:'snd/bird_land.mp3'};
+async function loadSounds(){const S2={amb:'snd/garden_amb.mp3',spray:'snd/water_spray.mp3',drips:'snd/drips.mp3',wrench:'snd/wrench.mp3',meow:'snd/cat_meow.mp3',scroll:'snd/scroll.mp3',winClose:'snd/win_close.mp3',winOpen:'snd/win_open.mp3',doorClose:'snd/door_close.mp3',doorOpen:'snd/door_open.mp3'};
  await Promise.all(Object.entries(S2).map(async([k,u])=>{BUF[k]=await loadBuf(u)}));
  let ids=[];try{const r=await fetch('voice/voices.json');if(r.ok)ids=await r.json()}catch(e){}
  await Promise.all(ids.filter(id=>LINES[id]).map(async id=>{VOX[id]=await loadBuf('voice/'+id+'.mp3')}))}
